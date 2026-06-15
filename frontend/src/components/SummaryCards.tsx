@@ -1,4 +1,4 @@
-import { TrendingUp, Percent, Award } from 'lucide-react';
+import { TrendingUp, Percent, Award, Heart } from 'lucide-react';
 
 interface TickerMetric {
   ticker: string;
@@ -7,6 +7,9 @@ interface TickerMetric {
   price: number | null;
   marketCapOrAum: number | null;
   expenseRatio: number | null;
+  dividendYield: number | null;
+  beta: number | null;
+  peRatio: number | null;
   return3m: number;
   return6m: number;
   return1y: number;
@@ -47,6 +50,16 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({ metrics, period }) =
     return (prev.marketCapOrAum ?? 0) > (current.marketCapOrAum ?? 0) ? prev : current;
   });
 
+  // 4. 최고 배당 수익률 종목 계산
+  const dividendTickers = metrics.filter(m => m.dividendYield !== null && m.dividendYield > 0);
+  const highestDividend = dividendTickers.length > 0
+    ? dividendTickers.reduce((prev, current) => {
+        return (prev.dividendYield ?? 0) > (current.dividendYield ?? 0) ? prev : current;
+      })
+    : null;
+
+
+
   const formatCurrency = (val: number | null) => {
     if (val === null) return 'N/A';
     if (val >= 1e12) return `$${(val / 1e12).toFixed(2)}T`;
@@ -60,6 +73,8 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({ metrics, period }) =
     return `${sign}${val.toFixed(2)}%`;
   };
 
+  const isKorean = (ticker: string) => ticker.endsWith('.KS') || ticker.endsWith('.KQ');
+
   return (
     <div className="summary-cards-grid">
       {/* 최고 수익률 카드 */}
@@ -69,9 +84,9 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({ metrics, period }) =
         </div>
         <div className="card-content">
           <span className="card-label">최고 수익률 종목 ({period.toUpperCase()})</span>
-          <h3 className="card-value">{bestPerformer.ticker}</h3>
+          <h3 className="card-value">{isKorean(bestPerformer.ticker) ? bestPerformer.name : bestPerformer.ticker}</h3>
           <span className="card-subtext">
-            {bestPerformer.name} (
+            {isKorean(bestPerformer.ticker) ? bestPerformer.ticker : bestPerformer.name} (
             <span className={bestReturn >= 0 ? 'text-success' : 'text-danger'}>
               {formatPercent(bestReturn)}
             </span>
@@ -79,6 +94,28 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({ metrics, period }) =
           </span>
         </div>
       </div>
+
+      {/* 최고 배당 수익률 카드 (배당 종목이 존재할 때만) */}
+      {highestDividend && (
+        <div className="glass-card summary-card">
+          <div className="card-icon-container info">
+            <Heart size={20} style={{ fill: 'rgba(6, 182, 212, 0.2)', stroke: 'var(--color-info)' }} />
+          </div>
+          <div className="card-content">
+            <span className="card-label">최고 배당수익률</span>
+            <h3 className="card-value">{isKorean(highestDividend.ticker) ? highestDividend.name : highestDividend.ticker}</h3>
+            <span className="card-subtext">
+              {isKorean(highestDividend.ticker) ? highestDividend.ticker : highestDividend.name} (
+              <span className="text-success-bright">
+                {((highestDividend.dividendYield ?? 0) * 100).toFixed(2)}%
+              </span>
+              )
+            </span>
+          </div>
+        </div>
+      )}
+
+
 
       {/* 최저 운용보수 카드 (ETF가 있을 때만 렌더링) */}
       {lowestFeeEtf && (
@@ -88,9 +125,9 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({ metrics, period }) =
           </div>
           <div className="card-content">
             <span className="card-label">가장 저렴한 ETF 보수</span>
-            <h3 className="card-value">{lowestFeeEtf.ticker}</h3>
+            <h3 className="card-value">{isKorean(lowestFeeEtf.ticker) ? lowestFeeEtf.name : lowestFeeEtf.ticker}</h3>
             <span className="card-subtext">
-              {lowestFeeEtf.name} (
+              {isKorean(lowestFeeEtf.ticker) ? lowestFeeEtf.ticker : lowestFeeEtf.name} (
               <span className="text-success-bright">
                 {((lowestFeeEtf.expenseRatio ?? 0) * 100).toFixed(2)}%
               </span>
@@ -107,9 +144,9 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({ metrics, period }) =
         </div>
         <div className="card-content">
           <span className="card-label">최대 규모 자산 (시총/AUM)</span>
-          <h3 className="card-value">{largestAsset.ticker}</h3>
+          <h3 className="card-value">{isKorean(largestAsset.ticker) ? largestAsset.name : largestAsset.ticker}</h3>
           <span className="card-subtext">
-            {largestAsset.name} ({formatCurrency(largestAsset.marketCapOrAum)})
+            {isKorean(largestAsset.ticker) ? largestAsset.ticker : largestAsset.name} ({formatCurrency(largestAsset.marketCapOrAum)})
           </span>
         </div>
       </div>

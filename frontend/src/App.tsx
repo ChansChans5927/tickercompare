@@ -3,6 +3,8 @@ import { Search, Plus, X, RefreshCw, AlertCircle, Info } from 'lucide-react';
 import { ChartSection } from './components/ChartSection';
 import { ComparisonTable } from './components/ComparisonTable';
 import { SummaryCards } from './components/SummaryCards';
+import { CorrelationMatrix } from './components/CorrelationMatrix';
+import { AiInsightReport } from './components/AiInsightReport';
 
 interface TickerMetric {
   ticker: string;
@@ -12,6 +14,9 @@ interface TickerMetric {
   marketCapOrAum: number | null;
   expenseRatio: number | null;
   description: string | null;
+  dividendYield: number | null;
+  beta: number | null;
+  peRatio: number | null;
   return3m: number;
   return6m: number;
   return1y: number;
@@ -21,6 +26,8 @@ interface ApiResponse {
   metrics: TickerMetric[];
   chartData: any[];
   exchangeRate: number;
+  correlationMatrix: Record<string, Record<string, number>> | null;
+  aiInsight: string | null;
   errors: string[] | null;
 }
 
@@ -358,6 +365,18 @@ export default function App() {
           <ChartSection
             chartData={data.chartData}
             metrics={data.metrics}
+          />
+
+          {/* Correlation Matrix */}
+          <CorrelationMatrix
+            metrics={data.metrics}
+            correlationMatrix={data.correlationMatrix}
+          />
+
+          {/* Local Rule-based Insight Report */}
+          <AiInsightReport
+            insight={data.aiInsight}
+            loading={loading}
           />
 
           {/* Comparison Table */}

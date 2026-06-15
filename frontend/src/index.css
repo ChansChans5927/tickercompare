@@ -250,10 +250,11 @@ h1, h2, h3, h4 {
 .summary-card {
   display: flex;
   align-items: center;
-  padding: 1.5rem 1.75rem;
-  gap: 1.5rem;
+  padding: 1.25rem 1.5rem; /* 패딩을 살짝 줄여 여유 공간 확보 */
+  gap: 1.25rem;
   position: relative;
   overflow: hidden;
+  min-height: 100px; /* 일관된 높이 유지 */
 }
 .summary-card::before {
   content: "";
@@ -269,9 +270,10 @@ h1, h2, h3, h4 {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0; /* 중요: 아이콘 영역이 찌그러지는 현상 방지 */
+  border-radius: 12px;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 .card-icon-container.success {
@@ -295,30 +297,38 @@ h1, h2, h3, h4 {
 .card-content {
   display: flex;
   flex-direction: column;
+  min-width: 0; /* 중요: 내부 nowrap 텍스트가 부모 크기 무시하고 넘치는 것 방지 */
+  flex-grow: 1;
 }
 .card-label {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
   color: var(--text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  margin-bottom: 0.35rem;
+  margin-bottom: 0.25rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis; /* 라벨도 길어지면 잘리게 방지 */
 }
 .card-value {
   font-family: var(--font-display);
-  font-size: 1.75rem;
+  font-size: 1.6rem;
   font-weight: 800;
   color: var(--text-primary);
-  line-height: 1.1;
-  margin-bottom: 0.2rem;
+  line-height: 1.2;
+  margin-bottom: 0.15rem;
 }
 .card-subtext {
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   color: var(--text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 230px;
+  white-space: normal;
+  word-break: keep-all;
+  word-wrap: break-word;
+  display: block;
+  width: 100%;
+  line-height: 1.4;
+  padding-bottom: 2px; /* 중요: 영문 소문자 밑부분이 잘리는 현상 방지 */
 }
 .text-success {
   color: var(--color-success);
@@ -809,3 +819,303 @@ h1, h2, h3, h4 {
   font-size: 0.82rem;
   color: var(--color-accent-cyan);
 }
+
+/* ==========================================
+   COMPONENT STYLES (Correlation Matrix)
+   ========================================== */
+.correlation-section {
+  padding: 1.75rem;
+  margin-bottom: 2rem;
+}
+
+.correlation-matrix-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.correlation-matrix-table th, 
+.correlation-matrix-table td {
+  padding: 1rem;
+  border: 1px solid var(--border-color);
+  min-width: 80px;
+}
+
+.diagonal-header {
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--text-secondary);
+  font-weight: 700;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-align: left;
+}
+
+.diagonal-text-row {
+  padding-left: 0.5rem;
+}
+
+.matrix-header-col {
+  color: var(--text-secondary);
+  font-weight: 700;
+  font-size: 0.82rem;
+  font-family: var(--font-display);
+  text-transform: uppercase;
+}
+
+.matrix-header-row {
+  text-align: left;
+  background: rgba(255, 255, 255, 0.02);
+  font-weight: 700;
+  font-size: 0.85rem;
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+}
+
+.matrix-row-title-container {
+  display: flex;
+  flex-direction: column;
+  max-width: 180px;
+}
+
+.matrix-row-title-container .row-ticker {
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.matrix-row-title-container .row-name {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.matrix-cell {
+  position: relative;
+  transition: transform var(--transition-fast), filter var(--transition-fast);
+  cursor: help;
+}
+
+.matrix-cell:hover {
+  transform: scale(1.04);
+  z-index: 5;
+  filter: brightness(1.15);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+.cell-value {
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+  font-size: 0.95rem;
+}
+
+.correlation-legend {
+  display: flex;
+  gap: 1.5rem;
+  justify-content: flex-end;
+  margin-top: 1.25rem;
+  padding-right: 0.5rem;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.legend-color-box {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.legend-label {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.correlation-empty-state {
+  padding: 1.75rem;
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+/* ==========================================
+   COMPONENT STYLES (AI Insight Report)
+   ========================================== */
+.insight-report-card {
+  padding: 0;
+  margin-bottom: 2rem;
+  overflow: hidden;
+  border-left: 4px solid var(--color-accent);
+}
+
+.insight-report-header {
+  padding: 1.25rem 1.75rem;
+  background: rgba(255, 255, 255, 0.02);
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--transition-fast);
+}
+
+.insight-report-header:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.insight-header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.insight-header-icon {
+  color: var(--color-accent);
+  filter: drop-shadow(0 0 4px rgba(139, 92, 246, 0.4));
+}
+
+.insight-header-title {
+  font-size: 1.15rem;
+  color: #fff;
+  font-weight: 700;
+}
+
+.badge-insight {
+  background: rgba(139, 92, 246, 0.15);
+  color: #c084fc;
+  border: 1px solid rgba(139, 92, 246, 0.25);
+  font-size: 0.65rem;
+}
+
+.insight-toggle-btn {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  padding: 0.45rem 0.85rem;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: all var(--transition-fast);
+}
+
+.insight-toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+}
+
+.insight-report-body {
+  padding: 2rem;
+  line-height: 1.7;
+}
+
+.insight-title-main {
+  font-size: 1.35rem;
+  color: #fff;
+  margin-top: 0.5rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 0.5rem;
+}
+
+.insight-title-sub {
+  font-size: 1.1rem;
+  color: #e2e8f0;
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+}
+
+.insight-paragraph {
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  margin-bottom: 1rem;
+}
+
+.insight-ul {
+  margin-bottom: 1.25rem;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.insight-li {
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+}
+
+.insight-ul-sub {
+  margin-top: 0.4rem;
+  margin-bottom: 0.4rem;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  list-style-type: circle;
+}
+
+.insight-li-sub {
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  opacity: 0.9;
+}
+
+.insight-highlight {
+  color: #fff;
+  font-weight: 700;
+}
+
+.insight-space {
+  height: 0.75rem;
+}
+
+.insight-loader-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 120px;
+  gap: 0.75rem;
+  color: var(--text-secondary);
+  margin-bottom: 2rem;
+  font-weight: 600;
+}
+
+.insight-sparkle-icon {
+  color: var(--color-accent);
+}
+
+.fade-in {
+  animation: fadeIn 0.4s ease-out forwards;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Beta levels in Comparison Table */
+.beta-high {
+  color: #f87171 !important; /* light red */
+  font-weight: 700;
+}
+
+.beta-low {
+  color: #34d399 !important; /* light green */
+  font-weight: 700;
+}
+
