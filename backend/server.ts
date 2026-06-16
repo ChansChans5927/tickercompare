@@ -371,11 +371,11 @@ app.get('/api/compare', async (req, res): Promise<any> => {
           interval: '1d',
         });
 
-        if (!chartResult || !chartResult.quotes || chartResult.quotes.length === 0) {
+        const historyResult = chartResult.quotes || [];
+
+        if (!historyResult || historyResult.length === 0) {
           throw new Error('역사적 주가 데이터를 찾을 수 없습니다.');
         }
-
-        const historyResult = chartResult.quotes;
 
         // 지표 정리
         const priceModule = summary.price;
@@ -647,22 +647,67 @@ app.get('/api/compare', async (req, res): Promise<any> => {
   }
 });
 
+// 한국어 검색어 영어 변환 맵 (야후 파이낸스 검색 API 호환성 개선용)
+const KOREAN_TRANSLATION_MAP: Record<string, string> = {
+  '삼성': 'Samsung',
+  '삼성전자': 'Samsung Electronics',
+  '현대': 'Hyundai',
+  '현대자동차': 'Hyundai Motor',
+  'sk하이닉스': 'SK Hynix',
+  '하이닉스': 'Hynix',
+  '네이버': 'Naver',
+  '카카오': 'Kakao',
+  '애플': 'Apple',
+  '테슬라': 'Tesla',
+  '엔비디아': 'Nvidia',
+  '마이크로소프트': 'Microsoft',
+  '마소': 'Microsoft',
+  '구글': 'Google',
+  '알파벳': 'Alphabet',
+  '아마존': 'Amazon',
+  '메타': 'Meta',
+  '페이스북': 'Facebook',
+  '넷플릭스': 'Netflix',
+  '쿠팡': 'Coupang',
+  '코카콜라': 'Coca-Cola',
+  '펩시': 'Pepsi',
+  '스타벅스': 'Starbucks',
+  '맥도날드': 'McDonalds',
+  '디즈니': 'Disney',
+  '나이키': 'Nike',
+  '어도비': 'Adobe',
+  '인텔': 'Intel',
+  'amd': 'AMD',
+  '퀄컴': 'Qualcomm',
+  '브로드컴': 'Broadcom',
+  'tsmc': 'TSMC',
+  'asml': 'ASML',
+};
+
 // 티커 및 이름 자동완성 검색 API (야후 파이낸스 Search API 사용)
 app.get('/api/search', async (req, res): Promise<any> => {
-  const query = req.query.q as string;
-  if (!query || query.trim().length < 2) {
+  const queryParam = req.query.q as string;
+  if (!queryParam || queryParam.trim().length < 2) {
     return res.json([]);
   }
 
-  const cacheKey = query.trim().toLowerCase();
+  const trimmedQuery = queryParam.trim();
+  const lowerQuery = trimmedQuery.toLowerCase();
+  const cacheKey = lowerQuery;
   const cached = searchCache[cacheKey];
   const now = Date.now();
   if (cached && (now - cached.timestamp < SEARCH_CACHE_TTL)) {
     return res.json(cached.data);
   }
 
+  // 한글 검색어 매핑 지원
+  let searchQuery = trimmedQuery;
+  if (KOREAN_TRANSLATION_MAP[lowerQuery]) {
+    searchQuery = KOREAN_TRANSLATION_MAP[lowerQuery];
+  }
+
   try {
-    const searchResult = await yahooFinance.search(query, {
+    const searchResult = await yahooFinance.search(searchQuery, {
       newsCount: 0,
       quotesCount: 6
     });
@@ -686,8 +731,10 @@ app.get('/api/search', async (req, res): Promise<any> => {
 
     res.json(suggestions);
   } catch (err: any) {
-    console.error('Autocomplete search error:', err);
-    res.status(500).json({ error: '제안 검색 중 오류가 발생했습니다.' });
+    // Yahoo Finance API가 한글 검색을 지원하지 않아 발생하는 BadRequestError 등 처리
+    console.warn(`Autocomplete search warning for query "${trimmedQuery}" (searched as "${searchQuery}"):`, err.message || err);
+    // 에러 발생 시 프론트엔드 크래시를 방지하기 위해 빈 배열 반환
+    res.json([]);
   }
 });
 
